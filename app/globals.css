@@ -1,0 +1,59 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root {
+  --bg: #f6f7fb;
+  --card: #ffffff;
+  --text: #101828;
+  --muted: #667085;
+  --hanwha-orange: #f37321;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  color: var(--text);
+  background: radial-gradient(circle at top, rgba(243, 115, 33, 0.08), transparent 55%),
+    linear-gradient(135deg, #f9fafb 0%, #f2f4f7 55%, #eef2f6 100%);
+  font-family: var(--font-body), var(--font-korean), "IBM Plex Sans", "Segoe UI", sans-serif;
+  font-feature-settings: "ss01" 1, "ss03" 1;
+}
+
+h1,
+h2,
+h3,
+h4,
+h5,
+h6 {
+  font-family: var(--font-display), "Space Grotesk", "Segoe UI", sans-serif;
+}
+
+.bg-grid {
+  background-image: linear-gradient(rgba(16, 24, 40, 0.06) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(16, 24, 40, 0.06) 1px, transparent 1px);
+  background-size: 28px 28px;
+}
+
+.glass {
+  background: rgba(255, 255, 255, 0.75);
+  backdrop-filter: blur(10px);
+}
+
+.animate-rise {
+  animation: rise 0.35s ease-out;
+}
+
+@keyframes rise {
+  from {
+    transform: translateY(8px);
+    opacity: 0;
+  }
+  to {
+    transform: translateY(0);
+    opacity: 1;
+  }
+}
