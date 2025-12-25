@@ -6,9 +6,16 @@ import { listClaims } from "@/lib/store";
 import { t } from "@/lib/i18n";
 import { getLangFromCookies } from "@/lib/i18n-server";
 
-export default function PayerDashboard() {
+export default function PayerDashboard({
+  searchParams
+}: {
+  searchParams?: { kpi?: string; tab?: string; highlight?: string; autoOpen?: string };
+}) {
   const claims = listClaims();
   const lang = getLangFromCookies();
+  const kpiPulse = searchParams?.kpi === "attack";
+  const cycleValue = kpiPulse ? "3.1" : "2.3";
+  const cycleDelta = kpiPulse ? (lang === "ko" ? "+0.8회" : "+0.8 cycles") : t(lang, "payer_kpi_cycle_delta");
 
   return (
     <main className="min-h-screen px-6 py-12">
@@ -30,12 +37,24 @@ export default function PayerDashboard() {
         </header>
 
         <section className="grid gap-4 md:grid-cols-3">
-          <KpiCard label={t(lang, "payer_kpi_auto_label")} value="68%" delta={t(lang, "payer_kpi_auto_delta")} />
-          <KpiCard label={t(lang, "payer_kpi_tat_label")} value="1.8 days" delta={t(lang, "payer_kpi_tat_delta")} />
           <KpiCard
-            label={t(lang, "payer_kpi_anomaly_label")}
-            value="4.2%"
-            delta={t(lang, "payer_kpi_anomaly_delta")}
+            label={t(lang, "payer_kpi_auto_label")}
+            value="68%"
+            delta={t(lang, "payer_kpi_auto_delta")}
+            period={t(lang, "payer_kpi_auto_period")}
+          />
+          <KpiCard
+            label={t(lang, "payer_kpi_tat_label")}
+            value="1.8 days"
+            delta={t(lang, "payer_kpi_tat_delta")}
+            period={t(lang, "payer_kpi_tat_period")}
+          />
+          <KpiCard
+            label={t(lang, "payer_kpi_cycle_label")}
+            value={cycleValue}
+            delta={cycleDelta}
+            period={t(lang, "payer_kpi_cycle_period")}
+            highlight={kpiPulse}
           />
         </section>
 

@@ -1,16 +1,28 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { Claim } from "@/lib/store";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { shortenHash } from "@/lib/utils";
 import { eventLabel, t, type Lang } from "@/lib/i18n";
 
-export function EvidenceDrawer({ claim, lang }: { claim: Claim; lang: Lang }) {
+export function EvidenceDrawer({
+  claim,
+  lang,
+  autoOpen
+}: {
+  claim: Claim;
+  lang: Lang;
+  autoOpen?: boolean;
+}) {
   const [open, setOpen] = useState(false);
   const mismatch = claim.docs.some((doc) => doc.integrity === "MISMATCHED" || (doc.required && !doc.hash));
   const locale = lang === "ko" ? "ko-KR" : "en-US";
+
+  useEffect(() => {
+    if (autoOpen) setOpen(true);
+  }, [autoOpen]);
 
   const copyText = async (text: string) => {
     try {

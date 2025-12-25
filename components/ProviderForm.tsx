@@ -1,6 +1,6 @@
 "use client";
 
-import { useMemo, useState } from "react";
+import { useMemo, useRef, useState } from "react";
 import { Button } from "@/components/ui/button";
 import { shortenHash } from "@/lib/utils";
 import { t, type Lang } from "@/lib/i18n";
@@ -21,6 +21,7 @@ export function ProviderForm({ lang }: { lang: Lang }) {
   const [claimId, setClaimId] = useState<string | null>(null);
   const [fingerprint, setFingerprint] = useState<string | null>(null);
   const [loading, setLoading] = useState(false);
+  const fileInputRef = useRef<HTMLInputElement | null>(null);
 
   const handleFiles = async (files: FileList | null) => {
     if (!files) return;
@@ -49,6 +50,29 @@ export function ProviderForm({ lang }: { lang: Lang }) {
     setClaimId(data.claimId);
     setFingerprint(combinedFingerprint || data.docs?.[0]?.hash);
     setLoading(false);
+  };
+
+  const loadSample = (mode: "clean" | "duplicate") => {
+    const sampleDocs: UploadedDoc[] =
+      mode === "duplicate"
+        ? [
+            { filename: "receipt-duplicate.pdf", hash: "9a12c25f8b3f11c1b9c32b7e0c2f5f10" },
+            { filename: "invoice.pdf", hash: "67bc0a1988b42d39f2e8a4f5d2b1e1f9" }
+          ]
+        : [
+            { filename: "visit-note.pdf", hash: "c2fc0a1988b42d39f2e8a4f5d2b1e1f9" },
+            { filename: "invoice.pdf", hash: "d4fc0a1988b42d39f2e8a4f5d2b1e1f9" }
+          ];
+    setDocs(sampleDocs);
+  };
+
+  const copyFingerprint = async () => {
+    if (!combinedFingerprint) return;
+    try {
+      await navigator.clipboard.writeText(combinedFingerprint);
+    } catch {
+      // no-op
+    }
   };
 
   return (
@@ -81,14 +105,33 @@ export function ProviderForm({ lang }: { lang: Lang }) {
           handleFiles(event.dataTransfer.files);
         }}
       >
-        <p className="text-sm font-semibold text-slateink-700">{t(lang, "provider_drop_title")}</p>
-        <p className="mt-2 text-xs text-slateink-500">{t(lang, "provider_drop_desc")}</p>
+        <div className="mx-auto flex max-w-sm flex-col items-center gap-3">
+          <div className="h-12 w-12 rounded-2xl border border-slate-200 bg-slate-50" />
+          <p className="text-sm font-semibold text-slateink-700">{t(lang, "provider_drop_title")}</p>
+          <p className="text-xs text-slateink-500">{t(lang, "provider_drop_desc")}</p>
+          <button
+            type="button"
+            className="text-xs font-semibold text-slateink-700 underline underline-offset-4"
+            onClick={() => fileInputRef.current?.click()}
+          >
+            {t(lang, "provider_drop_browse")}
+          </button>
+        </div>
         <input
-          className="mt-4 w-full text-sm text-slateink-500"
+          ref={fileInputRef}
+          className="hidden"
           type="file"
           multiple
           onChange={(event) => handleFiles(event.target.files)}
         />
+        <div className="mt-4 flex flex-wrap justify-center gap-2">
+          <Button variant="secondary" size="sm" type="button" onClick={() => loadSample("clean")}>
+            {t(lang, "provider_sample_clean")}
+          </Button>
+          <Button variant="secondary" size="sm" type="button" onClick={() => loadSample("duplicate")}>
+            {t(lang, "provider_sample_duplicate")}
+          </Button>
+        </div>
       </div>
 
       <div className="rounded-2xl border border-slate-100 bg-slate-50 p-4">
@@ -107,6 +150,18 @@ export function ProviderForm({ lang }: { lang: Lang }) {
             ))}
           </div>
         )}
+        {docs.length > 0 ? (
+          <div className="mt-4 rounded-xl border border-slate-200 bg-white p-3 text-xs text-slateink-600">
+            <div className="flex items-center justify-between">
+              <span className="font-semibold">{t(lang, "provider_fingerprint")}</span>
+              <button type="button" className="font-semibold text-slateink-700" onClick={copyFingerprint}>
+                {t(lang, "evidence_copy")}
+              </button>
+            </div>
+            <p className="mt-2 text-slateink-500">{shortenHash(combinedFingerprint)}</p>
+            <p className="mt-2 text-[11px] text-slateink-500">{t(lang, "evidence_offchain")}</p>
+          </div>
+        ) : null}
       </div>
 
       <Button variant="primary" size="lg" type="submit" disabled={loading || docs.length === 0}>

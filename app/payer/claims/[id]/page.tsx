@@ -10,9 +10,16 @@ import { LanguageToggle } from "@/components/LanguageToggle";
 import { interpolate, statusLabel, t } from "@/lib/i18n";
 import { getLangFromCookies } from "@/lib/i18n-server";
 
-export default function ClaimDetail({ params }: { params: { id: string } }) {
+export default function ClaimDetail({
+  params,
+  searchParams
+}: {
+  params: { id: string };
+  searchParams?: { open?: string };
+}) {
   const claim = getClaim(params.id);
   const lang = getLangFromCookies();
+  const autoOpen = searchParams?.open === "1";
 
   if (!claim) notFound();
 
@@ -37,7 +44,7 @@ export default function ClaimDetail({ params }: { params: { id: string } }) {
               {statusLabel(lang, claim.status)}
             </Badge>
             <LanguageToggle lang={lang} />
-            <EvidenceDrawer claim={claim} lang={lang} />
+            <EvidenceDrawer claim={claim} lang={lang} autoOpen={autoOpen} />
           </div>
         </header>
 

@@ -15,7 +15,15 @@ const statusTone: Record<string, "success" | "warning" | "danger" | "neutral"> =
   VALIDATED: "neutral"
 };
 
-export function ClaimTable({ claims, lang }: { claims: Claim[]; lang: Lang }) {
+export function ClaimTable({
+  claims,
+  lang,
+  highlightId
+}: {
+  claims: Claim[];
+  lang: Lang;
+  highlightId?: string;
+}) {
   const locale = lang === "ko" ? "ko-KR" : "en-US";
   return (
     <div className="overflow-hidden rounded-2xl border border-white/70 bg-white/80 shadow-soft">
@@ -32,7 +40,14 @@ export function ClaimTable({ claims, lang }: { claims: Claim[]; lang: Lang }) {
         </thead>
         <tbody className="divide-y divide-slate-100">
           {claims.map((claim) => (
-            <tr key={claim.claimId} className="transition hover:bg-slate-50">
+            <tr
+              key={claim.claimId}
+              id={`claim-${claim.claimId}`}
+              className={cn(
+                "transition hover:bg-slate-50",
+                highlightId === claim.claimId && "bg-slate-50 ring-1 ring-slate-300/70"
+              )}
+            >
               <td className="px-6 py-4 font-semibold text-slateink-900">
                 <Link className="hover:underline" href={`/payer/claims/${claim.claimId}`}>
                   {claim.claimId}

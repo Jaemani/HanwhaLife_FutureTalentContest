@@ -1,10 +1,12 @@
 "use client";
 
 import { useState } from "react";
+import { useRouter } from "next/navigation";
 import { Button } from "@/components/ui/button";
 import { interpolate, t, type Lang } from "@/lib/i18n";
 
 export function AttackControls({ lang }: { lang: Lang }) {
+  const router = useRouter();
   const [status, setStatus] = useState<string | null>(null);
 
   const runAttack = async (type: "duplicate" | "tamper") => {
@@ -17,6 +19,11 @@ export function AttackControls({ lang }: { lang: Lang }) {
         ? interpolate(t(lang, "attack_applied"), { type: typeLabel, claimId: data.claimId })
         : t(lang, "attack_none")
     );
+    if (data?.claimId) {
+      window.setTimeout(() => {
+        router.push(`/payer?tab=flagged&highlight=${data.claimId}&kpi=attack&autoOpen=1`);
+      }, 700);
+    }
   };
 
   return (
