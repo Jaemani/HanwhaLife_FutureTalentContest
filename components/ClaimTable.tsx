@@ -4,7 +4,9 @@ import { Badge } from "@/components/ui/badge";
 import { cn } from "@/lib/utils";
 import { formatFlagged, statusLabel, t, type Lang } from "@/lib/i18n";
 
-const statusTone: Record<string, "success" | "warning" | "danger" | "neutral"> = {
+type FlagTone = "success" | "warning" | "danger" | "neutral";
+
+const statusTone: Record<string, FlagTone> = {
   FAST_TRACK: "success",
   PAID: "success",
   APPROVED: "success",
@@ -13,6 +15,13 @@ const statusTone: Record<string, "success" | "warning" | "danger" | "neutral"> =
   SUBMITTED: "neutral",
   RESUBMITTED: "neutral",
   VALIDATED: "neutral"
+};
+
+const flagTone: Record<string, FlagTone> = {
+  DUPLICATE: "danger",
+  TAMPERED: "danger",
+  MISSING_DOC: "warning",
+  POLICY_MISMATCH: "danger"
 };
 
 export function ClaimTable({
@@ -25,6 +34,13 @@ export function ClaimTable({
   highlightId?: string;
 }) {
   const locale = lang === "ko" ? "ko-KR" : "en-US";
+  const flagLabels: Record<string, string> = {
+    DUPLICATE: t(lang, "flag_duplicate"),
+    TAMPERED: t(lang, "flag_tampered"),
+    MISSING_DOC: t(lang, "flag_missing"),
+    POLICY_MISMATCH: t(lang, "flag_policy")
+  };
+
   return (
     <div className="overflow-hidden rounded-2xl border border-white/70 bg-white/80 shadow-soft">
       <table className="w-full text-left text-sm">
@@ -62,12 +78,19 @@ export function ClaimTable({
               </td>
               <td className="px-6 py-4 text-slateink-500">
                 {claim.flags.length > 0 ? (
-                  <span className={cn("font-semibold", "text-rose-600")}>
-                    {formatFlagged(lang, claim.flags.length)}
-                  </span>
+                  <div className="flex flex-wrap gap-2">
+                    {claim.flags.map((flag, index) => (
+                      <Badge key={`${flag.reason}-${index}`} tone={flagTone[flag.reason] ?? "neutral"}>
+                        {flagLabels[flag.reason] ?? flag.reason}
+                      </Badge>
+                    ))}
+                  </div>
                 ) : (
                   "-"
                 )}
+                {claim.flags.length > 0 ? (
+                  <p className="mt-2 text-xs text-rose-600">{formatFlagged(lang, claim.flags.length)}</p>
+                ) : null}
               </td>
               <td className="px-6 py-4 text-slateink-500">
                 {new Date(claim.submittedAt).toLocaleDateString(locale)}

@@ -9,6 +9,7 @@ import { Badge } from "@/components/ui/badge";
 import { LanguageToggle } from "@/components/LanguageToggle";
 import { interpolate, statusLabel, t } from "@/lib/i18n";
 import { getLangFromCookies } from "@/lib/i18n-server";
+import { AiDecisionCard } from "@/components/AiDecisionCard";
 
 export default function ClaimDetail({
   params,
@@ -52,7 +53,10 @@ export default function ClaimDetail({
           <div className="rounded-2xl border border-white/70 bg-white/80 p-6 shadow-soft">
             <Timeline claim={claim} lang={lang} />
           </div>
-          <EvidenceStatus claim={claim} lang={lang} />
+          <div className="space-y-6">
+            <AiDecisionCard claim={claim} lang={lang} />
+            <EvidenceStatus claim={claim} lang={lang} />
+          </div>
           <DecisionPanel claim={claim} lang={lang} />
         </div>
       </div>

@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { ProviderForm } from "@/components/ProviderForm";
 import { LanguageToggle } from "@/components/LanguageToggle";
+import { ClaimProcessSteps } from "@/components/ClaimProcessSteps";
 import { t } from "@/lib/i18n";
 import { getLangFromCookies } from "@/lib/i18n-server";
 
@@ -25,6 +26,7 @@ export default function ProviderNew() {
           </div>
         </header>
 
+        <ClaimProcessSteps lang={lang} />
         <ProviderForm lang={lang} />
       </div>
     </main>

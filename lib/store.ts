@@ -35,6 +35,7 @@ export type Claim = {
   amount: number;
   submittedAt: string;
   status: ClaimStatus;
+  aiPrediction: { approve: number; needInfo: number; flag: number };
   docs: EvidenceDoc[];
   flags: { reason: FlagReason; note: string; createdAt: string }[];
   decision?: { code: "APPROVE" | "REQUEST_INFO" | "ROUTE_REVIEW"; reasonCode?: string; at: string };
@@ -53,6 +54,7 @@ const seedClaims: Claim[] = [
     amount: 860000,
     submittedAt: "2025-08-02T08:25:00.000Z",
     status: "FAST_TRACK",
+    aiPrediction: { approve: 0.82, needInfo: 0.12, flag: 0.06 },
     docs: [
       {
         docId: "DOC-01",
@@ -90,6 +92,7 @@ const seedClaims: Claim[] = [
     amount: 1240000,
     submittedAt: "2025-08-02T09:12:00.000Z",
     status: "NEED_INFO",
+    aiPrediction: { approve: 0.4, needInfo: 0.5, flag: 0.1 },
     docs: [
       {
         docId: "DOC-01",
@@ -127,6 +130,7 @@ const seedClaims: Claim[] = [
     amount: 530000,
     submittedAt: "2025-08-01T17:42:00.000Z",
     status: "FLAGGED",
+    aiPrediction: { approve: 0.25, needInfo: 0.15, flag: 0.6 },
     docs: [
       {
         docId: "DOC-01",
@@ -156,6 +160,7 @@ const seedClaims: Claim[] = [
     amount: 2100000,
     submittedAt: "2025-08-01T10:05:00.000Z",
     status: "PAID",
+    aiPrediction: { approve: 0.9, needInfo: 0.06, flag: 0.04 },
     docs: [
       {
         docId: "DOC-01",
@@ -188,6 +193,7 @@ const seedClaims: Claim[] = [
     amount: 420000,
     submittedAt: "2025-08-03T08:12:00.000Z",
     status: "SUBMITTED",
+    aiPrediction: { approve: 0.7, needInfo: 0.2, flag: 0.1 },
     docs: [
       {
         docId: "DOC-01",
@@ -210,6 +216,7 @@ const seedClaims: Claim[] = [
     amount: 980000,
     submittedAt: "2025-08-03T10:20:00.000Z",
     status: "RESUBMITTED",
+    aiPrediction: { approve: 0.65, needInfo: 0.25, flag: 0.1 },
     docs: [
       {
         docId: "DOC-01",
@@ -247,6 +254,7 @@ const seedClaims: Claim[] = [
     amount: 740000,
     submittedAt: "2025-08-03T11:05:00.000Z",
     status: "SUBMITTED",
+    aiPrediction: { approve: 0.78, needInfo: 0.17, flag: 0.05 },
     docs: [
       {
         docId: "DOC-01",
@@ -269,6 +277,7 @@ const seedClaims: Claim[] = [
     amount: 310000,
     submittedAt: "2025-08-03T12:40:00.000Z",
     status: "FLAGGED",
+    aiPrediction: { approve: 0.2, needInfo: 0.3, flag: 0.5 },
     docs: [
       {
         docId: "DOC-01",
@@ -348,6 +357,7 @@ export function createClaim(input: {
     amount: input.amount,
     submittedAt,
     status,
+    aiPrediction: { approve: 0.72, needInfo: 0.18, flag: 0.1 },
     docs,
     flags,
     timeline: [{ status: "SUBMITTED", at: submittedAt, actor: "PROVIDER" }],

@@ -4,8 +4,8 @@ import { useEffect, useState } from "react";
 import { Claim } from "@/lib/store";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
-import { shortenHash } from "@/lib/utils";
 import { eventLabel, t, type Lang } from "@/lib/i18n";
+import { pseudoTxHash, shortenHash } from "@/lib/utils";
 
 export function EvidenceDrawer({
   claim,
@@ -67,8 +67,13 @@ export function EvidenceDrawer({
                     <p className="text-xs text-slateink-500">
                       {new Date(event.timestamp).toLocaleString(locale)} · {event.actor}
                     </p>
+                    <div className="mt-2 flex items-center justify-between text-[11px] text-slateink-500">
+                      <span>Block #{1200 + index}</span>
+                      <span>Tx {shortenHash(pseudoTxHash(`${event.type}-${event.timestamp}`))}</span>
+                    </div>
                   </div>
                 ))}
+                <p className="text-[11px] text-slateink-500">{t(lang, "evidence_ledger_note")}</p>
               </div>
               <div className="space-y-3">
                 <p className="text-xs font-semibold uppercase tracking-[0.2em] text-slateink-500">

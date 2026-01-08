@@ -36,12 +36,6 @@ export default function Home() {
             >
               {t(lang, "home_submit_provider")}
             </Link>
-            <Link
-              className="rounded-full border border-slate-200 px-6 py-3 text-sm font-semibold text-slateink-700 transition hover:border-slate-300"
-              href="/demo/attacks"
-            >
-              {t(lang, "home_attack_demo")}
-            </Link>
           </div>
         </div>
       </div>

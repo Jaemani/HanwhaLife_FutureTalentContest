@@ -5,17 +5,34 @@ import { LanguageToggle } from "@/components/LanguageToggle";
 import { listClaims } from "@/lib/store";
 import { t } from "@/lib/i18n";
 import { getLangFromCookies } from "@/lib/i18n-server";
+import { ScenarioSwitcher } from "@/components/ScenarioSwitcher";
+import { ScenarioPanel } from "@/components/ScenarioPanel";
+import { AiDistributionCard } from "@/components/AiDistributionCard";
+import { ProcessFlow } from "@/components/ProcessFlow";
+import { scenarioDefaults, type ScenarioKey } from "@/lib/scenario";
+import { QueueMixCard } from "@/components/QueueMixCard";
 
 export default function PayerDashboard({
   searchParams
 }: {
-  searchParams?: { kpi?: string; tab?: string; highlight?: string; autoOpen?: string };
+  searchParams?: { tab?: string; highlight?: string; autoOpen?: string; scenario?: string };
 }) {
   const claims = listClaims();
   const lang = getLangFromCookies();
-  const kpiPulse = searchParams?.kpi === "attack";
-  const cycleValue = kpiPulse ? "3.1" : "2.3";
-  const cycleDelta = kpiPulse ? (lang === "ko" ? "+0.8회" : "+0.8 cycles") : t(lang, "payer_kpi_cycle_delta");
+  const scenarioKey = (searchParams?.scenario as ScenarioKey) || "hybrid";
+  const scenarioData = scenarioDefaults[scenarioKey];
+  const cycleValue = scenarioData.cycleCount;
+  const parsePercent = (value: string) => Number(value.replace("%", ""));
+  const parseNumber = (value: string) => Number(value);
+  const baseline = scenarioDefaults.noai;
+  const autoDiff = parsePercent(scenarioData.autoApproval) - parsePercent(baseline.autoApproval);
+  const cycleDiff = parseNumber(baseline.cycleCount) - parseNumber(scenarioData.cycleCount);
+  const cycleDeltaMap = {
+    hybrid: t(lang, "payer_kpi_cycle_delta"),
+    onchain: lang === "ko" ? "+0.6회" : "+0.6 cycles",
+    noai: lang === "ko" ? "+1.5회" : "+1.5 cycles"
+  };
+  const cycleDelta = cycleDeltaMap[scenarioKey];
 
   return (
     <main className="min-h-screen px-6 py-12">
@@ -39,13 +56,13 @@ export default function PayerDashboard({
         <section className="grid gap-4 md:grid-cols-3">
           <KpiCard
             label={t(lang, "payer_kpi_auto_label")}
-            value="68%"
+            value={scenarioData.autoApproval}
             delta={t(lang, "payer_kpi_auto_delta")}
             period={t(lang, "payer_kpi_auto_period")}
           />
           <KpiCard
             label={t(lang, "payer_kpi_tat_label")}
-            value="1.8 days"
+            value={scenarioData.tat}
             delta={t(lang, "payer_kpi_tat_delta")}
             period={t(lang, "payer_kpi_tat_period")}
           />
@@ -54,16 +71,44 @@ export default function PayerDashboard({
             value={cycleValue}
             delta={cycleDelta}
             period={t(lang, "payer_kpi_cycle_period")}
-            highlight={kpiPulse}
           />
         </section>
 
         <section className="space-y-6">
           <div className="flex flex-wrap items-center justify-between gap-4">
-            <h2 className="text-xl font-semibold text-slateink-900">{t(lang, "payer_claim_queues_title")}</h2>
+            <div>
+              <h2 className="text-xl font-semibold text-slateink-900">{t(lang, "scenario_label")}</h2>
+              <p className="text-sm text-slateink-500">{t(lang, "payer_claim_queues_desc")}</p>
+            </div>
+            <ScenarioSwitcher lang={lang} value={scenarioKey} />
+          </div>
+          <div className="grid gap-4 md:grid-cols-3">
+            <ScenarioPanel scenario={scenarioKey} lang={lang} />
+            <AiDistributionCard
+              detected={scenarioData.anomalyDetected}
+              lang={lang}
+            />
+            <QueueMixCard
+              auto={scenarioData.queueMix.auto}
+              need={scenarioData.queueMix.need}
+              flagged={scenarioData.queueMix.flagged}
+              baseline={baseline.queueMix}
+              feedbackApplied={scenarioData.feedbackApplied}
+              lang={lang}
+            />
+          </div>
+          <ProcessFlow lang={lang} scenario={scenarioData} scenarioKey={scenarioKey} />
+        </section>
+
+        <section className="space-y-6">
+          <div className="flex flex-wrap items-center justify-between gap-4">
+            <div>
+              <h2 className="text-xl font-semibold text-slateink-900">{t(lang, "payer_claim_queues_title")}</h2>
+              <p className="text-sm text-slateink-500">{t(lang, "queue_live_note")}</p>
+            </div>
             <p className="text-sm text-slateink-500">{t(lang, "payer_claim_queues_desc")}</p>
           </div>
-          <ClaimsTabs claims={claims} lang={lang} />
+          <ClaimsTabs claims={claims} lang={lang} queueMix={scenarioData.queueMix} />
         </section>
       </div>
     </main>

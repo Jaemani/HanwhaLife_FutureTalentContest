@@ -20,6 +20,7 @@ export function MissingDocs({ claim, lang }: { claim: Claim; lang: Lang }) {
   const [pendingDocs, setPendingDocs] = useState<{ docId: string; filename: string; hash: string }[]>([]);
 
   const missingDocs = claim.docs.filter((doc) => doc.required && !doc.hash);
+  const missingNames = missingDocs.map((doc) => doc.filename);
 
   const handleUpload = async (file: File, docId: string) => {
     setUploading(true);
@@ -53,6 +54,22 @@ export function MissingDocs({ claim, lang }: { claim: Claim; lang: Lang }) {
         <p className="text-sm text-slateink-500">{t(lang, "missing_docs_all")}</p>
       ) : (
         <div className="space-y-3">
+          <div className="rounded-xl border border-amber-100 bg-amber-50 p-4 text-xs text-amber-700">
+            <p className="text-sm font-semibold text-amber-700">{t(lang, "missing_ai_title")}</p>
+            <p className="mt-1 text-xs text-amber-600">{t(lang, "missing_ai_desc")}</p>
+            <div className="mt-3 space-y-2 text-xs text-amber-700">
+              <p>
+                <span className="font-semibold">{t(lang, "missing_ai_reason")}:</span>{" "}
+                {missingNames.join(", ")} {t(lang, "missing_docs_awaiting")}
+              </p>
+              <p>
+                <span className="font-semibold">{t(lang, "missing_ai_tip")}:</span>{" "}
+                {lang === "ko"
+                  ? "진단명/방문일/영수증을 포함한 서류를 업로드하세요."
+                  : "Upload docs including diagnosis, visit date, and receipt."}
+              </p>
+            </div>
+          </div>
           {missingDocs.map((doc) => (
             <div key={doc.docId} className="rounded-xl border border-slate-100 p-4">
               <p className="text-sm font-semibold text-slateink-700">{doc.filename}</p>

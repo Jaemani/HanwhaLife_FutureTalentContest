@@ -7,16 +7,24 @@ import { Tabs } from "@/components/ui/tabs";
 import { ClaimTable } from "@/components/ClaimTable";
 import { t, type Lang } from "@/lib/i18n";
 
-export function ClaimsTabs({ claims, lang }: { claims: Claim[]; lang: Lang }) {
+export function ClaimsTabs({
+  claims,
+  lang,
+  queueMix
+}: {
+  claims: Claim[];
+  lang: Lang;
+  queueMix?: { auto: number; need: number; flagged: number };
+}) {
   const searchParams = useSearchParams();
   const router = useRouter();
   const [tab, setTab] = useState("auto");
   const highlightId = searchParams.get("highlight") ?? "";
   const autoOpen = searchParams.get("autoOpen") === "1";
   const tabOptions = [
-    { label: t(lang, "tab_auto"), value: "auto" },
-    { label: t(lang, "tab_need"), value: "need" },
-    { label: t(lang, "tab_flagged"), value: "flagged" }
+    { label: `${t(lang, "tab_auto")}${queueMix ? ` (${queueMix.auto})` : ""}`, value: "auto" },
+    { label: `${t(lang, "tab_need")}${queueMix ? ` (${queueMix.need})` : ""}`, value: "need" },
+    { label: `${t(lang, "tab_flagged")}${queueMix ? ` (${queueMix.flagged})` : ""}`, value: "flagged" }
   ];
 
   useEffect(() => {
